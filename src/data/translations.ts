@@ -2,8 +2,8 @@ import { Language, LocalizedString } from '../types/physics';
 
 export const UI_TRANSLATIONS: Record<string, LocalizedString> = {
   appTitle: {
-    en: 'Physics Lab & Formula Studio',
-    bn: 'পদার্থবিজ্ঞান ল্যাব ও ফর্মুলা স্টুডিও',
+    en: 'PhysicsLab',
+    bn: 'পদার্থবিজ্ঞান ল্যাব ',
     es: 'Laboratorio de Física y Estudio de Fórmulas',
     zh: '物理实验室与公式工作室',
   },
