@@ -500,13 +500,13 @@ export const Interactive3DSimulation: React.FC<Interactive3DSimulationProps> = (
   }, [isPlaying, simTime, simType, params]);
 
   return (
-    <div className="bg-slate-900 rounded-2xl p-4 md:p-6 border border-slate-800 text-white shadow-xl">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 md:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg transition-colors">
       
       {/* Simulation Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Sliders className="w-5 h-5 text-blue-400" />
-          <h3 className="font-bold text-base text-slate-100">
+          <Sliders className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
             Interactive Physics Simulation & Live Sliders
           </h3>
         </div>
@@ -515,14 +515,14 @@ export const Interactive3DSimulation: React.FC<Interactive3DSimulationProps> = (
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-all shadow-sm shadow-blue-500/20"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
           <button
             onClick={() => setSimTime(0)}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all"
+            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700"
             title="Reset Simulation Time"
           >
             <RotateCcw className="w-4 h-4" />
@@ -530,13 +530,13 @@ export const Interactive3DSimulation: React.FC<Interactive3DSimulationProps> = (
         </div>
       </div>
 
-      {/* Main Canvas Canvas */}
-      <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 mb-6">
+      {/* Main Canvas */}
+      <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 mb-6 shadow-inner">
         <canvas ref={canvasRef} width={640} height={280} className="w-full h-64 md:h-72 object-contain" />
       </div>
 
       {/* Live Sliders Controls Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80">
         {topic.variables.map((variable) => {
           const val = params[variable.symbol] ?? variable.defaultVal;
           const min = variable.min ?? 1;
@@ -546,10 +546,10 @@ export const Interactive3DSimulation: React.FC<Interactive3DSimulationProps> = (
           return (
             <div key={variable.symbol} className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
                   {variable.symbol} - {variable.name[currentLang] || variable.name.en}
                 </span>
-                <span className="font-mono text-cyan-400 font-bold">
+                <span className="font-mono text-blue-700 dark:text-cyan-400 font-bold bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800">
                   {val} {variable.unit}
                 </span>
               </div>
@@ -560,7 +560,7 @@ export const Interactive3DSimulation: React.FC<Interactive3DSimulationProps> = (
                 step={step}
                 value={val}
                 onChange={(e) => onParamChange(variable.symbol, parseFloat(e.target.value))}
-                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
               <span className="text-[10px] text-slate-500">
                 {variable.description[currentLang] || variable.description.en}

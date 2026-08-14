@@ -9,7 +9,7 @@ export const UI_TRANSLATIONS: Record<string, LocalizedString> = {
   },
   appSubtitle: {
     en: 'Interactive 3D Simulations, Diagrams, Step-by-Step Calculators & Graphs',
-    bn: 'ইন্টারেক্টিভ ৩ডি সিমুলেশন, ডায়াগ্রাম, হিসাবক ও গ্রাফ',
+    bn: 'ইন্টারেক্টিভ 3D সিমুলেশন, ডায়াগ্রাম, হিসাবক ও গ্রাফ',
     es: 'Simulaciones 3D Interactivas, Diagramas, Calculadoras y Gráficos',
     zh: '交互式 3D 模拟、图解、逐步计算器与图表',
   },

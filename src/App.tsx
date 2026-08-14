@@ -9,6 +9,9 @@ import {
   Sliders,
   CheckCircle2,
   Share2,
+  ChevronDown,
+  ChevronUp,
+  Layers,
 } from 'lucide-react';
 import { Language, FormulaTopic } from './types/physics';
 import { PHYSICS_TOPICS } from './data/physicsData';
@@ -29,7 +32,22 @@ export default function App() {
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeTopicId, setActiveTopicId] = useState<string>(PHYSICS_TOPICS[0].id);
-  const [darkMode, setDarkMode] = useState<boolean>(true);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem('physics_dark_mode');
+    return saved !== null ? saved === 'true' : true;
+  });
+  const [mobileTopicsOpen, setMobileTopicsOpen] = useState<boolean>(false);
+
+  // Synchronize dark class with HTML element & localStorage
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('physics_dark_mode', 'true');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('physics_dark_mode', 'false');
+    }
+  }, [darkMode]);
 
   // Collect available unique tags dynamically from all topics
   const availableTags = Array.from(
@@ -64,15 +82,6 @@ export default function App() {
     });
     setParams(initialParams);
   }, [activeTopicId]);
-
-  // Handle Dark mode class toggle
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
 
   // Param slider handler
   const handleParamChange = (symbol: string, value: number) => {
@@ -131,21 +140,21 @@ export default function App() {
     switch (difficulty) {
       case 'basic':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             {getTranslation('basic', currentLang)}
           </span>
         );
       case 'intermediate':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
             {getTranslation('intermediate', currentLang)}
           </span>
         );
       case 'advanced':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-purple-500/10 text-purple-400 border border-purple-500/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold capitalize bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
             {getTranslation('advanced', currentLang)}
           </span>
@@ -163,7 +172,7 @@ export default function App() {
   }, [searchQuery, selectedCategory, selectedDifficulty, selectedTag]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white transition-colors">
       
       {/* Top Navigation Header */}
       <Header
@@ -185,55 +194,71 @@ export default function App() {
       />
 
       {/* Main Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         
         {/* Topic Selector Sidebar / Grid (Cols 1-4) */}
-        <aside className="lg:col-span-4 space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-blue-400" />
-              Physics Topics ({filteredTopics.length})
-            </h2>
+        <aside className="lg:col-span-4 space-y-3 sm:space-y-4">
+          
+          {/* Mobile Topic Accordion Header */}
+          <div className="flex items-center justify-between p-2.5 sm:p-1 bg-white dark:bg-slate-900/90 lg:bg-transparent rounded-xl border border-slate-200 dark:border-slate-800 lg:border-none shadow-xs">
+            <button
+              onClick={() => setMobileTopicsOpen(!mobileTopicsOpen)}
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400 hover:text-blue-600 dark:hover:text-white transition-colors lg:pointer-events-none w-full lg:w-auto justify-between lg:justify-start"
+            >
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span>{getTranslation('topicsMenu', currentLang)} ({filteredTopics.length})</span>
+              </div>
+              <div className="lg:hidden flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-semibold lowercase">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate max-w-[140px]">
+                  {activeTopic.title[currentLang] || activeTopic.title.en}
+                </span>
+                {mobileTopicsOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+              </div>
+            </button>
 
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="text-[11px] text-rose-400 hover:text-rose-300 font-medium underline"
+                className="hidden lg:inline text-[11px] text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 font-medium underline shrink-0"
               >
                 Clear Filters
               </button>
             )}
           </div>
 
-          <div className="space-y-2 max-h-[calc(100vh-180px)] overflow-y-auto pr-1">
+          <div className={`space-y-2 max-h-[calc(100vh-180px)] overflow-y-auto pr-1 ${mobileTopicsOpen ? 'block' : 'hidden lg:block'}`}>
             {filteredTopics.map((topic) => {
               const isActive = topic.id === activeTopicId;
               return (
                 <button
                   key={topic.id}
-                  onClick={() => setActiveTopicId(topic.id)}
-                  className={`w-full p-4 rounded-xl text-left transition-all border ${
+                  onClick={() => {
+                    setActiveTopicId(topic.id);
+                    setMobileTopicsOpen(false);
+                  }}
+                  className={`w-full p-3 sm:p-4 rounded-xl text-left transition-all border ${
                     isActive
-                      ? 'bg-blue-600/10 border-blue-500/50 text-white shadow-lg shadow-blue-500/10 ring-1 ring-blue-500/30'
-                      : 'bg-slate-900/60 hover:bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-blue-50 dark:bg-blue-600/10 border-blue-500 text-blue-900 dark:text-white shadow-md shadow-blue-500/10 ring-1 ring-blue-500/30'
+                      : 'bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1 gap-2">
                     <span className="font-bold text-sm leading-tight">
                       {topic.title[currentLang] || topic.title.en}
                     </span>
-                    {isActive && <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse shrink-0" />}
+                    {isActive && <Sparkles className="w-4 h-4 text-blue-600 dark:text-cyan-400 animate-pulse shrink-0" />}
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-400 my-2">
-                    <span className="font-mono text-cyan-400 font-bold bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 my-1.5">
+                    <span className="font-mono text-blue-700 dark:text-cyan-400 font-bold bg-slate-100 dark:bg-slate-950 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs">
                       {topic.formulaTex}
                     </span>
                     {renderDifficultyBadge(topic.difficulty)}
                   </div>
 
                   {/* Interactive Tag Chips */}
-                  <div className="flex flex-wrap gap-1 mt-2">
+                  <div className="flex flex-wrap gap-1 mt-1.5">
                     {topic.tags.map((tag) => (
                       <span
                         key={tag}
@@ -244,7 +269,7 @@ export default function App() {
                         className={`text-[10px] px-1.5 py-0.5 rounded transition-all cursor-pointer ${
                           selectedTag === tag
                             ? 'bg-blue-600 text-white font-bold'
-                            : 'bg-slate-950 text-slate-400 hover:bg-slate-800 hover:text-white border border-slate-800'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                         }`}
                         title={`Filter by tag #${tag}`}
                       >
@@ -257,11 +282,11 @@ export default function App() {
             })}
 
             {filteredTopics.length === 0 && (
-              <div className="p-8 text-center bg-slate-900/40 rounded-xl border border-slate-800 text-slate-500 text-xs space-y-3">
+              <div className="p-6 sm:p-8 text-center bg-white dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 text-xs space-y-3 shadow-xs">
                 <p>No physics formulas match the current search & filters.</p>
                 <button
                   onClick={handleResetFilters}
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all text-xs shadow-sm shadow-blue-500/20"
                 >
                   Reset All Filters
                 </button>
@@ -271,13 +296,13 @@ export default function App() {
         </aside>
 
         {/* Main Interactive Topic Content View (Cols 5-12) */}
-        <section className="lg:col-span-8 space-y-8">
+        <section className="lg:col-span-8 space-y-6 sm:space-y-8">
           
           {/* 1. TOPIC HEADER & MATH FORMULA BOX */}
-          <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-white shadow-xl relative overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg relative overflow-hidden transition-colors">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-950 text-blue-400 border border-blue-800/60">
+                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:border-blue-800/60">
                   {activeTopic.categoryId}
                 </span>
                 {renderDifficultyBadge(activeTopic.difficulty)}
@@ -289,7 +314,7 @@ export default function App() {
                     navigator.clipboard.writeText(window.location.href);
                     alert('Physics Topic link copied to clipboard!');
                   }}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all text-xs flex items-center gap-1"
+                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-white transition-all text-xs flex items-center gap-1 border border-slate-200 dark:border-slate-700"
                   title="Share Topic"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -298,7 +323,7 @@ export default function App() {
               </div>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
               {activeTopic.title[currentLang] || activeTopic.title.en}
             </h2>
 
@@ -311,7 +336,7 @@ export default function App() {
                   className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
                     selectedTag === tag
                       ? 'bg-blue-600 text-white font-bold border-blue-400 shadow-sm'
-                      : 'bg-slate-950/80 text-slate-300 hover:bg-slate-800 border-slate-800'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200 dark:bg-slate-950/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:border-slate-800'
                   }`}
                 >
                   #{tag}
@@ -320,59 +345,59 @@ export default function App() {
             </div>
 
             {/* Formula Math Card */}
-            <div className="bg-slate-950 p-4 sm:p-6 rounded-xl border border-slate-800/80 text-center relative">
+            <div className="bg-slate-100 dark:bg-slate-950 p-4 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800/80 text-center relative">
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 block mb-1">
                 {getTranslation('formulaSection', currentLang)}
               </span>
-              <div className="text-2xl sm:text-4xl font-black font-mono text-cyan-400 tracking-wide">
+              <div className="text-2xl sm:text-4xl font-black font-mono text-blue-700 dark:text-cyan-400 tracking-wide">
                 {activeTopic.formulaTex}
               </div>
             </div>
           </div>
 
           {/* 2. DEFINITION & SIMPLE EXPLANATION */}
-          <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-white shadow-xl space-y-4">
-            <h3 className="font-bold text-base text-cyan-400 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-cyan-400" />
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg space-y-4 transition-colors">
+            <h3 className="font-bold text-base text-blue-600 dark:text-cyan-400 flex items-center gap-2">
+              <BookOpen className="w-5 h-5" />
               {getTranslation('definitionSection', currentLang)}
             </h3>
 
             <div className="space-y-3 text-sm leading-relaxed">
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-200">
-                <span className="font-bold text-cyan-400 block mb-1">Scientific Definition:</span>
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                <span className="font-bold text-blue-600 dark:text-cyan-400 block mb-1">Scientific Definition:</span>
                 {activeTopic.definition[currentLang] || activeTopic.definition.en}
               </div>
 
-              <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-900/40 text-blue-100">
-                <span className="font-bold text-blue-400 block mb-1">In Simple Language:</span>
+              <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 text-blue-950 dark:text-blue-100">
+                <span className="font-bold text-blue-700 dark:text-blue-400 block mb-1">In Simple Language:</span>
                 {activeTopic.simpleExplanation[currentLang] || activeTopic.simpleExplanation.en}
               </div>
             </div>
           </div>
 
           {/* 3. VARIABLES & SYMBOL LEGEND */}
-          <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-white shadow-xl">
-            <h3 className="font-bold text-base text-slate-100 mb-4 flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-blue-400" />
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg transition-colors">
+            <h3 className="font-bold text-base text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               {getTranslation('variablesSection', currentLang)}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {activeTopic.variables.map((v) => (
-                <div key={v.symbol} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-cyan-950 text-cyan-400 font-mono font-bold text-base flex items-center justify-center shrink-0 border border-cyan-800/50">
+                <div key={v.symbol} className="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-cyan-950 text-blue-700 dark:text-cyan-400 font-mono font-bold text-base flex items-center justify-center shrink-0 border border-blue-200 dark:border-cyan-800/50">
                     {v.symbol}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-200">
+                      <span className="font-bold text-sm text-slate-800 dark:text-slate-200">
                         {v.name[currentLang] || v.name.en}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-slate-800">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-blue-700 dark:text-cyan-400 border border-slate-200 dark:border-slate-800">
                         {v.unit}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       {v.description[currentLang] || v.description.en}
                     </p>
                   </div>
@@ -414,8 +439,8 @@ export default function App() {
 
           {/* 11. RELATED FORMULAS */}
           {activeTopic.relatedIds.length > 0 && (
-            <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-white shadow-xl">
-              <h3 className="font-bold text-sm text-slate-300 uppercase tracking-wider mb-3">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg transition-colors">
+              <h3 className="font-bold text-sm text-slate-500 dark:text-slate-300 uppercase tracking-wider mb-3">
                 {getTranslation('relatedSection', currentLang)}
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -426,7 +451,7 @@ export default function App() {
                     <button
                       key={relId}
                       onClick={() => setActiveTopicId(relId)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-all flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-blue-700 dark:bg-slate-950 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-cyan-400 dark:hover:text-cyan-300 text-xs font-semibold transition-all flex items-center gap-1.5"
                     >
                       <span>{relTopic.title[currentLang] || relTopic.title.en}</span>
                       <ArrowRight className="w-3.5 h-3.5" />

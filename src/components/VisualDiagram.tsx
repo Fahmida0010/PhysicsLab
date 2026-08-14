@@ -11,13 +11,13 @@ export const VisualDiagram: React.FC<VisualDiagramProps> = ({ topic, currentLang
   const simType = topic.simulationType;
 
   return (
-    <div className="bg-slate-900 rounded-2xl p-4 md:p-6 border border-slate-800 text-white shadow-xl relative overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 md:p-6 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-lg relative overflow-hidden transition-colors">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <h3 className="text-sm font-semibold text-blue-600 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-cyan-400 animate-ping"></span>
           Vector Diagram (Real-time Physics Values)
         </h3>
-        <span className="text-xs bg-cyan-950 text-cyan-300 px-2.5 py-1 rounded-full border border-cyan-800/50">
+        <span className="text-xs bg-blue-50 dark:bg-cyan-950 text-blue-700 dark:text-cyan-300 px-2.5 py-1 rounded-full border border-blue-200 dark:border-cyan-800/50">
           SVG Physics Engine
         </span>
       </div>

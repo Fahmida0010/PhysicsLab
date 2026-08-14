@@ -40,41 +40,44 @@ export const Header: React.FC<HeaderProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 transition-colors shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 transition-colors shadow-sm">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         
-        {/* Main Header Bar */}
-        <div className="flex items-center justify-between h-16 gap-4">
+        {/* Main Header Bar (Logo, Title, Desktop Search, Language, Theme) */}
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
           
           {/* Logo & Title */}
-          <div className="flex items-center gap-3 shrink-0 cursor-pointer" onClick={() => onResetFilters()}>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+          <div
+            className="flex items-center gap-2 sm:gap-3 shrink-0 cursor-pointer select-none"
+            onClick={() => onResetFilters()}
+          >
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
             </div>
-            <div>
-              <h1 className="font-bold text-lg leading-tight bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-900 dark:from-white dark:via-blue-200 dark:to-cyan-200 bg-clip-text text-transparent">
+            <div className="min-w-0">
+              <h1 className="font-bold text-base sm:text-lg leading-tight bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-900 dark:from-white dark:via-blue-200 dark:to-cyan-200 bg-clip-text text-transparent truncate">
                 {getTranslation('appTitle', currentLang)}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">
                 {getTranslation('appSubtitle', currentLang)}
               </p>
             </div>
           </div>
 
-          {/* Search Bar */}
+          {/* Desktop Search Bar */}
           <div className="flex-1 max-w-md relative hidden md:block">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={getTranslation('searchPlaceholder', currentLang)}
-              className="w-full pl-9 pr-8 py-2 text-sm rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+              className="w-full pl-9 pr-8 py-2 text-sm rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1"
                 title="Clear Search"
               >
                 <X className="w-4 h-4" />
@@ -82,16 +85,17 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Top Controls */}
-          <div className="flex items-center gap-2">
+          {/* Controls: Language Selector & Theme Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             
-            {/* Language Dropdown Selector */}
-            <div className="relative flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
-              <Globe className="w-4 h-4 ml-2 mr-1 text-slate-500 dark:text-slate-400" />
+            {/* Language Selector Dropdown */}
+            <div className="relative flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-2 py-1 border border-slate-200 dark:border-slate-700 min-h-[36px]">
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 text-slate-500 dark:text-slate-400 shrink-0" />
               <select
                 value={currentLang}
                 onChange={(e) => onSelectLang(e.target.value as Language)}
-                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pr-2 py-1 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                aria-label="Select Language"
               >
                 <option value="en">English (EN)</option>
                 <option value="bn">বাংলা (BN)</option>
@@ -103,27 +107,47 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Dark Mode Toggle */}
             <button
               onClick={onToggleDarkMode}
-              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
-              title="Toggle Theme"
+              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center shadow-xs"
+              title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              aria-label="Toggle Theme"
             >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
             </button>
 
           </div>
         </div>
 
-        {/* Physical Branch Filter Bar */}
-        <div className="flex items-center gap-2 py-2 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800/60 text-xs">
-          <span className="font-semibold text-slate-400 dark:text-slate-500 shrink-0 hidden sm:inline-block pr-1">
-            {getTranslation('filterByBranch', currentLang)}:
-          </span>
+        {/* Mobile Search Bar (Directly accessible on mobile) */}
+        <div className="pb-2.5 pt-1 md:hidden">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={getTranslation('searchPlaceholder', currentLang)}
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1"
+                title="Clear Search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
 
+        {/* 1. Category Bar (সব বিষয়, ক্লাসিক্যাল বলবিদ্যা, etc.) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 py-2 overflow-x-auto no-scrollbar border-t border-slate-200/70 dark:border-slate-800/80 text-xs scroll-smooth">
           <button
             onClick={() => onSelectCategory('all')}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 touch-manipulation ${
               selectedCategory === 'all'
-                ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30 font-bold'
-                : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30 ring-1 ring-blue-500'
+                : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/60'
             }`}
           >
             {getTranslation('allCategories', currentLang)}
@@ -132,10 +156,10 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               key={cat.id}
               onClick={() => onSelectCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 touch-manipulation ${
                 selectedCategory === cat.id
-                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30 font-bold'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30 ring-1 ring-blue-500'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/60'
               }`}
             >
               {cat.name[currentLang] || cat.name.en}
@@ -143,22 +167,22 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </div>
 
-        {/* Difficulty Level & Tag Filtering Sub-Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-t border-slate-100 dark:border-slate-800/40 text-xs">
+        {/* 2. Difficulty Level & Tag Filtering Toolbar (Never clips on mobile) */}
+        <div className="flex items-center justify-between gap-2 py-2 border-t border-slate-200/70 dark:border-slate-800/50 text-xs overflow-x-auto no-scrollbar">
           
-          {/* Difficulty Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <span className="font-semibold text-slate-400 dark:text-slate-500 shrink-0 flex items-center gap-1 pr-1">
-              <Filter className="w-3.5 h-3.5 text-blue-400" />
-              {getTranslation('difficultyLabel', currentLang)}:
+          {/* Difficulty Pills Container */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <span className="font-semibold text-slate-400 dark:text-slate-500 shrink-0 flex items-center gap-1 pr-1 text-[11px]">
+              <Filter className="w-3 h-3 text-blue-500 dark:text-blue-400" />
+              <span className="hidden sm:inline">{getTranslation('difficultyLabel', currentLang)}:</span>
             </span>
 
             <button
               onClick={() => onSelectDifficulty('all')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all shrink-0 ${
                 selectedDifficulty === 'all'
-                  ? 'bg-slate-800 text-white ring-1 ring-slate-600'
-                  : 'bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
+                  ? 'bg-slate-800 dark:bg-slate-700 text-white ring-1 ring-slate-600 font-bold'
+                  : 'bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700/40'
               }`}
             >
               {getTranslation('allDifficulties', currentLang)}
@@ -166,49 +190,50 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => onSelectDifficulty('basic')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 ${
                 selectedDifficulty === 'basic'
-                  ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 font-bold'
-                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20'
+                  ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 font-bold ring-1 ring-emerald-500'
+                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/30'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               {getTranslation('basic', currentLang)}
             </button>
 
             <button
               onClick={() => onSelectDifficulty('intermediate')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 ${
                 selectedDifficulty === 'intermediate'
-                  ? 'bg-amber-600 text-white shadow-sm shadow-amber-500/20 font-bold'
-                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 border border-amber-500/20'
+                  ? 'bg-amber-600 text-white shadow-sm shadow-amber-500/20 font-bold ring-1 ring-amber-500'
+                  : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 border border-amber-500/30'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               {getTranslation('intermediate', currentLang)}
             </button>
 
             <button
               onClick={() => onSelectDifficulty('advanced')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 ${
                 selectedDifficulty === 'advanced'
-                  ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20 font-bold'
-                  : 'bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 border border-purple-500/20'
+                  ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20 font-bold ring-1 ring-purple-500'
+                  : 'bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:bg-purple-500/20 border border-purple-500/30'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-purple-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
               {getTranslation('advanced', currentLang)}
             </button>
           </div>
 
-          {/* Tags Dropdown / Filter Selector */}
-          <div className="flex items-center gap-2 ml-auto">
+          {/* Tags Dropdown & Reset Filters */}
+          <div className="flex items-center gap-1.5 ml-auto shrink-0 pl-2">
             <div className="relative flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 border border-slate-200 dark:border-slate-700">
-              <Tag className="w-3.5 h-3.5 mr-1.5 text-blue-400" />
+              <Tag className="w-3 h-3 mr-1 text-blue-500 dark:text-blue-400 shrink-0" />
               <select
                 value={selectedTag}
                 onChange={(e) => onSelectTag(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer max-w-[160px] truncate"
+                className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer max-w-[100px] sm:max-w-[150px] truncate"
+                aria-label="Filter by tag"
               >
                 <option value="all">{getTranslation('allTags', currentLang)}</option>
                 {availableTags.map((tag) => (
@@ -223,7 +248,7 @@ export const Header: React.FC<HeaderProps> = ({
             {hasActiveFilters && (
               <button
                 onClick={onResetFilters}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-medium transition-all"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[11px] font-semibold transition-all shrink-0"
                 title="Reset active search & filters"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -234,30 +259,9 @@ export const Header: React.FC<HeaderProps> = ({
 
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="pb-3 md:hidden border-t border-slate-100 dark:border-slate-800 pt-2">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={getTranslation('searchPlaceholder', currentLang)}
-              className="w-full pl-9 pr-8 py-1.5 text-sm rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-
       </div>
     </header>
   );
 };
+
 
