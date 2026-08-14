@@ -1,0 +1,6 @@
+{
+  "name": "Physics Lab & Formula Studio",
+  "description": "Interactive Physics learning platform with 3D simulations, real-life animations, dynamic graphs, step-by-step calculators, practice questions, and multilingual support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
