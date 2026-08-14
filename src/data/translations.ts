@@ -4,8 +4,8 @@ export const UI_TRANSLATIONS: Record<string, LocalizedString> = {
   appTitle: {
     en: 'PhysicsLab',
     bn: 'পদার্থবিজ্ঞান ল্যাব ',
-    es: 'Laboratorio de Física y Estudio de Fórmulas',
-    zh: '物理实验室与公式工作室',
+    es: 'Laboratorio de Física',
+    zh: '物理实验室',
   },
   appSubtitle: {
     en: 'Interactive 3D Simulations, Diagrams, Step-by-Step Calculators & Graphs',
